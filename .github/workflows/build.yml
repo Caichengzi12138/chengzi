@@ -69,7 +69,9 @@ jobs:
                   sig_off = struct.unpack("<I", data[off + 8:off + 12])[0]
               off += size
           assert found, "没有 LC_CODE_SIGNATURE"
-          blob = struct.unpack("<I", data[sig_off:sig_off + 4])[0]
+          # Apple 代码签名结构是大端序：0xfade0cc0 的字节序列 fa de 0c c0
+          # 按小端读会得到 0xc00cdefa，此前就是卡在这个字节序上。
+          blob = struct.unpack(">I", data[sig_off:sig_off + 4])[0]
           # ldid 的 ad-hoc 签名可能只写 CodeDirectory(0xfade0c02)，也可能带完整
           # SuperBlob(0xfade0cc0)，两者都是合法的 Apple 签名结构（高 16 位 0xFADE）。
           # 只要签名槽位存在且落在文件内，全能签就能重签，不必限定单一魔数。
