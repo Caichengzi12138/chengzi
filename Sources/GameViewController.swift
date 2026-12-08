@@ -4,8 +4,11 @@ import UniformTypeIdentifiers
 
 /// 游戏容器。
 ///
-/// 架构要点：游戏资源不在 App bundle 里，而在 `<Documents>/www/`。
-/// bundle 只装这个壳（约 1~3MB），所以自签工具不会因为体积 OOM 闪退。
+/// 架构要点：资源有两处来源，运行时按优先级取。
+/// ① `<Documents>/www/`：用户在 App 内导入或用「文件」App 拷进去的，可随时替换；
+/// ② App bundle 里的 `www/`：成品包内置资源，装上即玩，不需要任何导入步骤。
+/// 两处都走本地 HTTP 服务加载（自定义 scheme 下 localStorage 不可靠，
+/// 会废掉 MV 的 ConfigManager 存档）。
 final class GameViewController: UIViewController {
 
     private var webView: WKWebView!
@@ -21,8 +24,24 @@ final class GameViewController: UIViewController {
     private var documentRoot: URL {
         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
     }
-    private var gameRoot: URL {
+    /// 用户导入 / 更新到「文件」目录的资源。
+    private var documentGameRoot: URL {
         documentRoot.appendingPathComponent("www", isDirectory: true)
+    }
+    /// 打进 App bundle 的资源（成品包用）；没有内置资源时为 nil。
+    private var bundleGameRoot: URL? {
+        guard let res = Bundle.main.resourceURL else { return nil }
+        let dir = res.appendingPathComponent("www", isDirectory: true)
+        let entry = dir.appendingPathComponent("index.html")
+        return FileManager.default.fileExists(atPath: entry.path) ? dir : nil
+    }
+    /// 实际加载根：Documents 里导入过就用它（便于整体替换），否则用 bundle 内置资源。
+    private var gameRoot: URL {
+        if FileManager.default.fileExists(
+            atPath: documentGameRoot.appendingPathComponent("index.html").path) {
+            return documentGameRoot
+        }
+        return bundleGameRoot ?? documentGameRoot
     }
     private var gameEntry: URL {
         gameRoot.appendingPathComponent("index.html")
@@ -229,8 +248,9 @@ final class GameViewController: UIViewController {
                     throw ZipExtractor.Failure.truncated("zip 里找不到 www/index.html")
                 }
 
-                try? fm.removeItem(at: self.gameRoot)
-                try fm.moveItem(at: source, to: self.gameRoot)
+                // 只能落到 Documents：bundle 是只读的，不能往里搬
+                try? fm.removeItem(at: self.documentGameRoot)
+                try fm.moveItem(at: source, to: self.documentGameRoot)
                 try? fm.removeItem(at: staging)
 
                 DispatchQueue.main.async {
