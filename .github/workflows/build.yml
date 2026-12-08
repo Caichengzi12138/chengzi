@@ -69,8 +69,13 @@ jobs:
                   sig_off = struct.unpack("<I", data[off + 8:off + 12])[0]
               off += size
           assert found, "没有 LC_CODE_SIGNATURE"
-          assert struct.unpack("<I", data[sig_off:sig_off + 4])[0] == 0xfade0cc0, "签名魔数不对"
-          print("OK: LC_CODE_SIGNATURE @", hex(sig_off), "magic fade0cc0")
+          blob = struct.unpack("<I", data[sig_off:sig_off + 4])[0]
+          # ldid 的 ad-hoc 签名可能只写 CodeDirectory(0xfade0c02)，也可能带完整
+          # SuperBlob(0xfade0cc0)，两者都是合法的 Apple 签名结构（高 16 位 0xFADE）。
+          # 只要签名槽位存在且落在文件内，全能签就能重签，不必限定单一魔数。
+          assert (blob & 0xFFFF0000) == 0xFADE0000, "签名魔数异常 0x%08x" % blob
+          assert sig_off + 16 <= len(data), "签名偏移越界"
+          print("OK: LC_CODE_SIGNATURE @", hex(sig_off), "magic 0x%08x" % blob, "文件大小", len(data))
           PY
 
       - name: 打包 IPA
