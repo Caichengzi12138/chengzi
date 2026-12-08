@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>冬日狂想曲 — 导入游戏数据</title>
+<style>
+  :root {
+    --bg: #0d1017;
+    --panel: #161b24;
+    --line: #232b38;
+    --text: #e6ecf5;
+    --dim: #8b98ab;
+    --accent: #4f9dff;
+    --warn: #ffb454;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
+    -webkit-user-select: none; user-select: none;
+    overflow: hidden;
+  }
+  .wrap {
+    height: 100%; display: flex; flex-direction: column;
+    padding: max(18px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
+             max(18px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+    gap: 14px;
+  }
+  header { flex: 0 0 auto; }
+  h1 { margin: 0 0 4px; font-size: 20px; font-weight: 700; letter-spacing: .5px; }
+  .sub { font-size: 13px; color: var(--dim); line-height: 1.5; }
+
+  .cols { flex: 1 1 auto; display: flex; gap: 14px; min-height: 0; }
+  .panel {
+    flex: 1 1 0; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 12px; padding: 14px 16px; overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .panel h2 {
+    margin: 0 0 10px; font-size: 14px; font-weight: 600;
+    color: var(--accent); letter-spacing: .3px;
+  }
+  ol { margin: 0; padding-left: 18px; }
+  li { font-size: 13px; line-height: 1.75; color: #c6d0de; margin-bottom: 2px; }
+  li b { color: #fff; font-weight: 600; }
+  code {
+    background: #0a0d13; border: 1px solid var(--line); border-radius: 4px;
+    padding: 1px 5px; font-family: ui-monospace, Menlo, monospace;
+    font-size: 12px; color: #9ad8b0;
+  }
+  .note {
+    margin-top: 10px; padding: 9px 11px; border-radius: 8px;
+    background: rgba(255, 180, 84, .09); border: 1px solid rgba(255, 180, 84, .28);
+    font-size: 12px; line-height: 1.6; color: #f0c98a;
+  }
+  .note b { color: var(--warn); }
+
+  footer { flex: 0 0 auto; display: flex; gap: 10px; align-items: center; }
+  button {
+    flex: 1 1 0; appearance: none; border: none; border-radius: 10px;
+    padding: 13px 16px; font-size: 15px; font-weight: 600; color: #fff;
+    background: var(--accent); cursor: pointer;
+    transition: transform .08s ease, opacity .15s ease;
+  }
+  button.ghost { background: #1e2733; color: #c6d0de; border: 1px solid var(--line); flex: 0 0 auto; padding: 13px 18px; }
+  button:active { transform: scale(.975); opacity: .85; }
+
+  #err {
+    display: none; flex: 0 0 auto; padding: 10px 13px; border-radius: 9px;
+    background: rgba(255, 80, 80, .1); border: 1px solid rgba(255, 80, 80, .35);
+    color: #ff9a9a; font-size: 12.5px; line-height: 1.55;
+    max-height: 92px; overflow-y: auto;
+  }
+  #err.on { display: block; }
+
+  @media (max-height: 380px) {
+    h1 { font-size: 17px; }
+    .sub { font-size: 12px; }
+    li { font-size: 12px; line-height: 1.6; }
+    .note { font-size: 11px; }
+    button { padding: 10px 14px; font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>冬日狂想曲</h1>
+    <div class="sub">游戏数据尚未安装。这个 App 只是外壳，需要把游戏资源放进它的文稿目录一次。</div>
+  </header>
+
+  <div id="err"></div>
+
+  <div class="cols">
+    <section class="panel">
+      <h2>方式一 · 直接导入 zip（推荐）</h2>
+      <ol>
+        <li>把 <code>www.zip</code> 传到手机的「文件」App（爱思助手、iMazing、AirDrop、网盘都行）</li>
+        <li>回到这里点下面的 <b>选择 www.zip 导入</b></li>
+        <li>选中那个 zip，等它解包完成，游戏自动开始</li>
+      </ol>
+      <div class="note">
+        只需传 <b>一个文件</b>。解包时请<b>不要锁屏或退出</b>，6 万多个小文件需要几分钟。<br>
+        也可以直接把 <code>www.zip</code> 丢进「我的 iPhone → 冬日狂想曲」，下次启动会自动解包。
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>方式二 · 文件 App 拷文件夹（免电脑）</h2>
+      <ol>
+        <li>把 <code>www.zip</code> 传到手机「文件」App</li>
+        <li>长按 zip → <b>解压缩</b>，得到 <code>www</code> 文件夹</li>
+        <li>长按该文件夹 → <b>拷贝</b></li>
+        <li>点下方「打开文件 App」，进入 <b>「我的 iPhone → 冬日狂想曲」</b></li>
+        <li>粘贴，然后回来点「重新检测」</li>
+      </ol>
+      <div class="note">
+        逐个拷 6 万个小文件很慢，能用方式一就别用这个。
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>方式三 · 数据线</h2>
+      <ol>
+        <li>手机连电脑，打开 <b>爱思助手</b> 或 <b>iMazing</b></li>
+        <li>找到本 App 的 <b>「文件共享 / 应用文档」</b></li>
+        <li>把 <code>www</code> 文件夹或 <code>www.zip</code> 拖进去，<b>不要改名</b></li>
+        <li>回到这里点「重新检测」</li>
+      </ol>
+      <div class="note">
+        目录结构必须是 <b>文稿/www/index.html</b>，不要多套一层变成 <b>文稿/www/www/index.html</b>。
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <button onclick="act('pickZip')">选择 www.zip 导入</button>
+    <button class="ghost" onclick="act('openFiles')">打开文件 App</button>
+    <button class="ghost" onclick="act('logs')">日志</button>
+    <button class="ghost" onclick="act('reload')">重新检测</button>
+  </footer>
+</div>
+
+<script>
+  function act(name) {
+    try {
+      window.webkit.messageHandlers.wmAction.postMessage(name);
+    } catch (e) {
+      alert('无法与 App 通信：' + e.message);
+    }
+  }
+  window.wmSetError = function (msg) {
+    var box = document.getElementById('err');
+    box.textContent = msg;
+    box.classList.add('on');
+  };
+</script>
+</body>
+</html>
