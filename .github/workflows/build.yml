@@ -7,8 +7,10 @@ on:
 
 jobs:
   build:
-    # macos-14 在这个账号下会被秒取消，macos-latest 更稳
-    runs-on: macos-latest
+    # macos-latest 指向 arm64 机型，容量长期紧张，连着两次 15 分钟抢不到机器
+    # 被系统放弃（The job was not acquired by Runner after multiple attempts）。
+    # 换 Intel 机型绕开拥挤队列；Intel Mac 交叉编译 iphoneos 一样输出 arm64 包。
+    runs-on: macos-15-intel
     timeout-minutes: 45
 
     steps:
